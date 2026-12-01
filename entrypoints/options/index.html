@@ -4,14 +4,13 @@
     <meta charset="utf-8" />
     <meta name="manifest.open_in_tab" content="true" />
     <title data-i18n="extensionName">Link Fixer</title>
-    <link rel="stylesheet" href="./style.css" />
     <link rel="icon" href="/icons/16.png" sizes="16x16" />
     <link rel="icon" href="/icons/32.png" sizes="32x32" />
   </head>
   <body>
     <header>
       <h1 data-i18n="extensionName">Link Fixer</h1>
-      <p class="hint" data-i18n="options_lead">
+      <p data-i18n="options_lead">
         Register rules that rewrite URLs. They are evaluated from top to bottom,
         and the first matching rule is applied.
       </p>
@@ -20,7 +19,7 @@
     <main>
       <fieldset>
         <legend data-i18n="options_siteAccess_legend">Site access</legend>
-        <p id="permission-status" class="status" data-i18n="options_siteAccess_checking">
+        <p id="permission-status" role="status" data-i18n="options_siteAccess_checking">
           Checking site access…
         </p>
         <button
@@ -37,19 +36,19 @@
         <fieldset>
           <legend data-i18n="options_rules_legend">Rules</legend>
 
-          <p class="hint" data-i18n="options_rules_hint">
+          <p data-i18n="options_rules_hint">
             URLs matching the regular expression on the left are replaced with
             the URL on the right. Use the regular expression syntax accepted by
             DNR.
           </p>
 
-          <div id="rows"></div>
+          <ol id="rows"></ol>
 
           <template id="rule-template">
-            <div class="rule-row">
+            <li>
               <input
                 type="text"
-                class="regex"
+                name="pattern"
                 aria-label="Matching regular expression"
                 data-i18n-aria-label="options_rules_regexLabel"
                 spellcheck="false"
@@ -58,46 +57,42 @@
               />
               <input
                 type="text"
-                class="substitution"
+                name="replacement"
                 aria-label="Replacement URL"
                 data-i18n-aria-label="options_rules_substitutionLabel"
                 spellcheck="false"
                 autocomplete="off"
                 placeholder="https://example.com/find?query=\1"
               />
-              <div class="rule-actions">
-                <button type="button" class="move-up" aria-label="Move rule up" data-i18n-aria-label="options_rules_moveUp">↑</button>
-                <button type="button" class="move-down" aria-label="Move rule down" data-i18n-aria-label="options_rules_moveDown">↓</button>
-                <button type="button" class="remove" data-i18n="options_rules_remove">
-                  Remove
-                </button>
-              </div>
-            </div>
+              <button type="button" data-action="move-up" aria-label="Move rule up" data-i18n-aria-label="options_rules_moveUp">↑</button>
+              <button type="button" data-action="move-down" aria-label="Move rule down" data-i18n-aria-label="options_rules_moveDown">↓</button>
+              <button type="button" data-action="delete" data-i18n="options_rules_remove">
+                Remove
+              </button>
+            </li>
           </template>
 
-          <div class="form-actions">
-            <button type="button" id="add" data-i18n="options_rules_add">
-              Add rule
-            </button>
-          </div>
+          <button type="button" id="add" data-i18n="options_rules_add">
+            Add rule
+          </button>
         </fieldset>
 
-        <div class="form-actions">
-          <p id="status" class="status" role="status" aria-live="polite"></p>
+        <footer>
+          <p id="status" role="status" aria-live="polite"></p>
           <button type="submit" id="save" data-i18n="options_rules_save">
             Save
           </button>
-        </div>
+        </footer>
       </form>
 
       <fieldset>
         <legend data-i18n="options_playground_legend">Playground</legend>
-        <p class="hint" data-i18n="options_playground_hint">
+        <p data-i18n="options_playground_hint">
           Try how the saved rules rewrite a URL. Matching follows the DNR
           conditions (case-insensitive, fragments excluded).
         </p>
 
-        <div class="playground-controls">
+        <div>
           <input
             type="text"
             id="playground-url"

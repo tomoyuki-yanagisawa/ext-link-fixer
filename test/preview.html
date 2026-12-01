@@ -4,12 +4,13 @@
   <head>
     <meta charset="utf-8" />
     <title>Link Fixer — preview</title>
+    <link rel="stylesheet" href="../entrypoints/options/base.css" />
     <link rel="stylesheet" href="../entrypoints/options/style.css" />
   </head>
   <body>
     <header>
       <h1>Link Fixer</h1>
-      <p class="hint">
+      <p>
         URL を書き換えるルールを登録できます。上から順に評価され、最初にマッチしたルールが適用されます。
       </p>
     </header>
@@ -17,7 +18,7 @@
     <main>
       <fieldset>
         <legend>サイトアクセス</legend>
-        <p id="permission-status" class="status error">
+        <p id="permission-status" role="status" data-state="error">
           サイトアクセスが許可されていません。URL の書き換えには許可が必要です。
         </p>
         <button type="button" id="permission-request">
@@ -29,15 +30,15 @@
         <fieldset>
           <legend>ルール</legend>
 
-          <p class="hint">
+          <p>
             左の正規表現にマッチした URL を、右の URL に置き換えます。正規表現は DNR が受け付ける形式で指定してください。
           </p>
 
-          <div id="rows">
-            <div class="rule-row">
+          <ol id="rows">
+            <li>
               <input
                 type="text"
-                class="regex"
+                name="pattern"
                 aria-label="マッチする正規表現"
                 value="^https://example\.com/old/(.*)$"
                 spellcheck="false"
@@ -45,23 +46,21 @@
               />
               <input
                 type="text"
-                class="substitution"
+                name="replacement"
                 aria-label="置換後の URL"
                 value="https://example.com/new/\1"
                 spellcheck="false"
                 autocomplete="off"
               />
-              <div class="rule-actions">
-                <button type="button" aria-label="ルールを上へ移動" disabled>↑</button>
-                <button type="button" aria-label="ルールを下へ移動">↓</button>
-                <button type="button" class="remove">削除</button>
-              </div>
-            </div>
+              <button type="button" data-action="move-up" aria-label="ルールを上へ移動" disabled>↑</button>
+              <button type="button" data-action="move-down" aria-label="ルールを下へ移動">↓</button>
+              <button type="button" data-action="delete">削除</button>
+            </li>
 
-            <div class="rule-row">
+            <li>
               <input
                 type="text"
-                class="regex"
+                name="pattern"
                 aria-label="マッチする正規表現"
                 value="^https://example\.com/app\?_test=(.*)$"
                 spellcheck="false"
@@ -69,23 +68,21 @@
               />
               <input
                 type="text"
-                class="substitution"
+                name="replacement"
                 aria-label="置換後の URL"
                 value="https://example.com/app?_ok=\1"
                 spellcheck="false"
                 autocomplete="off"
               />
-              <div class="rule-actions">
-                <button type="button" aria-label="ルールを上へ移動">↑</button>
-                <button type="button" aria-label="ルールを下へ移動">↓</button>
-                <button type="button" class="remove">削除</button>
-              </div>
-            </div>
+              <button type="button" data-action="move-up" aria-label="ルールを上へ移動">↑</button>
+              <button type="button" data-action="move-down" aria-label="ルールを下へ移動">↓</button>
+              <button type="button" data-action="delete">削除</button>
+            </li>
 
-            <div class="rule-row">
+            <li>
               <input
                 type="text"
-                class="regex"
+                name="pattern"
                 aria-label="マッチする正規表現"
                 placeholder="^https://example\.com/search\?q=(.*)$"
                 spellcheck="false"
@@ -93,38 +90,34 @@
               />
               <input
                 type="text"
-                class="substitution"
+                name="replacement"
                 aria-label="置換後の URL"
                 placeholder="https://example.com/find?query=\1"
                 spellcheck="false"
                 autocomplete="off"
               />
-              <div class="rule-actions">
-                <button type="button" aria-label="ルールを上へ移動">↑</button>
-                <button type="button" aria-label="ルールを下へ移動" disabled>↓</button>
-                <button type="button" class="remove">削除</button>
-              </div>
-            </div>
-          </div>
+              <button type="button" data-action="move-up" aria-label="ルールを上へ移動">↑</button>
+              <button type="button" data-action="move-down" aria-label="ルールを下へ移動" disabled>↓</button>
+              <button type="button" data-action="delete">削除</button>
+            </li>
+          </ol>
 
-          <div class="form-actions">
-            <button type="button" id="add">ルールを追加</button>
-          </div>
+          <button type="button" id="add">ルールを追加</button>
         </fieldset>
 
-        <div class="form-actions">
-          <p id="status" class="status success" role="status">2 件のルールを保存しました。</p>
+        <footer>
+          <p id="status" role="status" data-state="success">2 件のルールを保存しました。</p>
           <button type="submit" id="save">保存</button>
-        </div>
+        </footer>
       </form>
 
       <fieldset>
         <legend>Playground</legend>
-        <p class="hint">
+        <p>
           保存済みのルールで URL がどう書き換わるかを試せます。DNR の条件（大文字小文字を区別しない、fragment は除外）に合わせて判定します。
         </p>
 
-        <div class="playground-controls">
+        <div>
           <input
             type="text"
             id="playground-url"

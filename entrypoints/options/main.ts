@@ -3,6 +3,8 @@ import { localize } from '@/utils/i18n';
 import { evaluateRules, followRedirects, formatOutcome, normalizeUrl } from './playground';
 import { hasHostAccess, requestHostAccess } from './permissions';
 import { loadSavedRules, toDynamicRules, verifyRegex } from './rules';
+import './base.css';
+import './style.css';
 
 function requiredElement<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
@@ -12,7 +14,7 @@ function requiredElement<T extends Element>(root: ParentNode, selector: string):
 
 const formEl = requiredElement<HTMLFormElement>(document, '#form');
 const rulesFieldset = requiredElement<HTMLFieldSetElement>(formEl, 'fieldset');
-const rowsEl = requiredElement<HTMLDivElement>(document, '#rows');
+const rowsEl = requiredElement<HTMLOListElement>(document, '#rows');
 const statusEl = requiredElement<HTMLParagraphElement>(document, '#status');
 const addButton = requiredElement<HTMLButtonElement>(document, '#add');
 const saveButton = requiredElement<HTMLButtonElement>(document, '#save');
@@ -37,7 +39,7 @@ function setStatusText(
   message: string,
   kind: StatusKind = '',
 ) {
-  element.className = kind ? `status ${kind}` : 'status';
+  element.dataset.state = kind;
   element.textContent = message;
 }
 
@@ -47,22 +49,22 @@ function setStatus(message: string, kind: StatusKind = '') {
 
 function updateMoveButtons() {
   for (const row of rowsEl.children) {
-    requiredElement<HTMLButtonElement>(row, '.move-up').disabled = !row.previousElementSibling;
-    requiredElement<HTMLButtonElement>(row, '.move-down').disabled = !row.nextElementSibling;
+    requiredElement<HTMLButtonElement>(row, '[data-action="move-up"]').disabled = !row.previousElementSibling;
+    requiredElement<HTMLButtonElement>(row, '[data-action="move-down"]').disabled = !row.nextElementSibling;
   }
 }
 
 function createRow(regex = '', substitution = '') {
   const row = ruleTemplate.content.firstElementChild?.cloneNode(true);
-  if (!(row instanceof HTMLDivElement)) {
+  if (!(row instanceof HTMLLIElement)) {
     throw new Error('Rule template is missing');
   }
 
-  requiredElement<HTMLInputElement>(row, '.regex').value = regex;
-  requiredElement<HTMLInputElement>(row, '.substitution').value = substitution;
+  requiredElement<HTMLInputElement>(row, 'input[name="pattern"]').value = regex;
+  requiredElement<HTMLInputElement>(row, 'input[name="replacement"]').value = substitution;
 
-  const up = requiredElement<HTMLButtonElement>(row, '.move-up');
-  const down = requiredElement<HTMLButtonElement>(row, '.move-down');
+  const up = requiredElement<HTMLButtonElement>(row, '[data-action="move-up"]');
+  const down = requiredElement<HTMLButtonElement>(row, '[data-action="move-down"]');
 
   up.addEventListener('click', () => {
     const previous = row.previousElementSibling;
@@ -82,12 +84,12 @@ function createRow(regex = '', substitution = '') {
     setStatus('');
   });
 
-  requiredElement<HTMLButtonElement>(row, '.remove').addEventListener('click', () => {
+  requiredElement<HTMLButtonElement>(row, '[data-action="delete"]').addEventListener('click', () => {
     row.remove();
     if (!rowsEl.children.length) {
       const next = createRow();
       rowsEl.append(next);
-      requiredElement<HTMLInputElement>(next, '.regex').focus();
+      requiredElement<HTMLInputElement>(next, 'input[name="pattern"]').focus();
     }
     updateMoveButtons();
   });
@@ -103,18 +105,18 @@ function appendRow(regex?: string, substitution?: string) {
 }
 
 type RowEntry = {
-  row: HTMLDivElement;
+  row: HTMLLIElement;
   regex: string;
   substitution: string;
 };
 
 function readRows(): RowEntry[] {
   return Array.from(
-    rowsEl.querySelectorAll<HTMLDivElement>('.rule-row'),
+    rowsEl.querySelectorAll<HTMLLIElement>('li'),
   ).map((row) => ({
     row,
-    regex: requiredElement<HTMLInputElement>(row, '.regex').value,
-    substitution: requiredElement<HTMLInputElement>(row, '.substitution').value,
+    regex: requiredElement<HTMLInputElement>(row, 'input[name="pattern"]').value,
+    substitution: requiredElement<HTMLInputElement>(row, 'input[name="replacement"]').value,
   }));
 }
 
@@ -188,7 +190,7 @@ async function saveRules() {
           'error',
         );
         setRulesDisabled(false);
-        focusInput(row.row, regexEmpty ? '.regex' : '.substitution');
+        focusInput(row.row, regexEmpty ? 'input[name="pattern"]' : 'input[name="replacement"]');
         return;
       }
 
@@ -206,7 +208,7 @@ async function saveRules() {
           'error',
         );
         setRulesDisabled(false);
-        focusInput(entry.row, '.regex');
+        focusInput(entry.row, 'input[name="pattern"]');
         return;
       }
     }
@@ -241,7 +243,7 @@ async function saveRules() {
 }
 
 function showPlaygroundError(message: string) {
-  playgroundResultEl.className = 'error';
+  playgroundResultEl.dataset.state = 'error';
   playgroundResultEl.value = browser.i18n.getMessage('options_playground_error', [message]);
 }
 
@@ -264,7 +266,7 @@ async function runPlayground() {
   }
 
   playgroundRunButton.disabled = true;
-  playgroundResultEl.className = '';
+  playgroundResultEl.dataset.state = '';
 
   try {
     const rules = (await loadSavedRules()).filter(
@@ -300,7 +302,7 @@ async function runPlayground() {
       ]));
     });
     if (chain.exceeded) {
-      playgroundResultEl.className = 'error';
+      playgroundResultEl.dataset.state = 'error';
       lines.push(browser.i18n.getMessage('options_playground_chainLimit', [String(rules.length)]));
     }
 
@@ -354,7 +356,7 @@ permissionRequestButton.addEventListener('click', async () => {
 
 addButton.addEventListener('click', () => {
   const row = appendRow();
-  requiredElement<HTMLInputElement>(row, '.regex').focus();
+  requiredElement<HTMLInputElement>(row, 'input[name="pattern"]').focus();
 });
 
 formEl.addEventListener('submit', (event) => {
