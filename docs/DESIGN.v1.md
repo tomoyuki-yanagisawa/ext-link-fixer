@@ -39,6 +39,7 @@ link-fixer/
 ├── entrypoints/
 │   ├── background.ts
 │   └── options/
+│       ├── base.css
 │       ├── index.html
 │       ├── main.ts
 │       ├── playground.ts
@@ -51,7 +52,7 @@ link-fixer/
     └── preview.html
 ```
 
-スタイルは `entrypoints/options/style.css` に記述する。色・フォント・部品の見た目はブラウザ既定に任せ、レイアウトに必要な最小限だけを指定する。文字サイズ・余白は `rem` / `em` を使い、ブラウザの既定フォントサイズに追従させる。OS やブラウザで見た目が異なってよい。
+スタイルは `entrypoints/options/base.css`（共通）と `entrypoints/options/style.css`（固有）に分ける。base はレイアウト用のクラスを使わず、要素と属性で組む。色・フォント・部品の見た目はブラウザ既定に任せ、レイアウトに必要な最小限だけを指定する。文字サイズ・余白は `rem` / `em` を使い、ブラウザの既定フォントサイズに追従させる。OS やブラウザで見た目が異なってよい。
 
 `test/preview.html` は、サンプル入りの静的なプレビュー。ブラウザで直接開いて見た目を確認するための開発用ファイルで、拡張機能には含まれない（JS は動作しない）。翻訳の対象外で、日本語の文言をそのまま持つ。
 
@@ -172,7 +173,8 @@ link-fixer/
 - 通常の HTML。`<meta name="manifest.open_in_tab" content="true">` で設定画面をタブ表示する。
 - `<script type="module" src="./main.ts"></script>` で実装を読み込む。
 - 文言は `data-i18n` / `data-i18n-aria-label` で指定する（多言語対応の節を参照）。
-- スタイルは `style.css` に分ける。
+- スタイルは `base.css`（共通）と `style.css`（固有）に分ける。
+- レイアウト用のクラスは使わず、要素と属性で組む。
 
 ### `entrypoints/options/main.ts`
 

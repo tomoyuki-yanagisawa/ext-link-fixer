@@ -57,18 +57,18 @@ describe('options page', () => {
     updateDynamicRules.mockResolvedValue(undefined);
     await import('../../entrypoints/options/main');
     await vi.waitFor(() =>
-      expect(document.querySelectorAll('.rule-row')).toHaveLength(2),
+      expect(document.querySelectorAll('#rows > li')).toHaveLength(2),
     );
   });
 
   describe('rule ordering', () => {
     it('moves rows, updates boundary buttons, and saves the new order', async () => {
       const rows = () => [
-        ...document.querySelectorAll<HTMLDivElement>('.rule-row'),
+        ...document.querySelectorAll<HTMLLIElement>('#rows > li'),
       ];
       const first = rows()[0]!;
-      const moveUp = first.querySelector<HTMLButtonElement>('.move-up')!;
-      const moveDown = first.querySelector<HTMLButtonElement>('.move-down')!;
+      const moveUp = first.querySelector<HTMLButtonElement>('[data-action="move-up"]')!;
+      const moveDown = first.querySelector<HTMLButtonElement>('[data-action="move-down"]')!;
 
       expect(moveUp.disabled).toBe(true);
 
@@ -76,7 +76,7 @@ describe('options page', () => {
       moveDown.click();
       expect(
         rows().map(
-          (row) => row.querySelector<HTMLInputElement>('.regex')!.value,
+          (row) => row.querySelector<HTMLInputElement>('input[name="pattern"]')!.value,
         ),
       ).toEqual(['second', 'first']);
       expect(moveDown.disabled).toBe(true);
@@ -103,21 +103,21 @@ describe('options page', () => {
 
     it('updates controls after adding and removing rows', () => {
       const rows = () => [
-        ...document.querySelectorAll<HTMLDivElement>('.rule-row'),
+        ...document.querySelectorAll<HTMLLIElement>('#rows > li'),
       ];
 
       document.querySelector<HTMLButtonElement>('#add')!.click();
       expect(rows()).toHaveLength(3);
       const added = rows()[2]!;
-      const addedDown = added.querySelector<HTMLButtonElement>('.move-down')!;
+      const addedDown = added.querySelector<HTMLButtonElement>('[data-action="move-down"]')!;
       expect(addedDown.disabled).toBe(true);
 
-      added.querySelector<HTMLButtonElement>('.move-up')!.click();
+      added.querySelector<HTMLButtonElement>('[data-action="move-up"]')!.click();
       expect(rows()[1]).toBe(added);
 
-      added.querySelector<HTMLButtonElement>('.remove')!.click();
+      added.querySelector<HTMLButtonElement>('[data-action="delete"]')!.click();
       expect(rows()).toHaveLength(2);
-      const lastDown = rows()[1]!.querySelector<HTMLButtonElement>('.move-down')!;
+      const lastDown = rows()[1]!.querySelector<HTMLButtonElement>('[data-action="move-down"]')!;
       expect(lastDown.disabled).toBe(true);
     });
   });
@@ -159,7 +159,7 @@ describe('options page', () => {
       )!;
       expect(result.value).toContain('options_playground_noMatch');
       expect(result.value).toContain('options_playground_lineMiss');
-      expect(result.className).toBe('');
+      expect(result.dataset.state).toBe('');
     });
   });
 });
